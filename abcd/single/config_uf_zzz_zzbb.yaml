@@ -1,0 +1,85 @@
+sig_base_path:  "/home/users/kmohrman/zzz/inputs_for_abcd"
+bkg_base_path:  "/home/users/kmohrman/zzz/inputs_for_abcd"
+data_base_path: "/home/users/kmohrman/zzz/inputs_for_abcd"
+
+sig_path: ["siphon_24_forZZbb_sig_Nov21.root", "siphon_r2_forZZbb_sig_Nov21.root"]
+bkg_path: ["siphon_24_forZZbb_bkg_Nov21.root", "siphon_r2_forZZbb_bkg_Nov21.root"]
+
+training_features:
+    # --- Z system (the ttZ handle) ---
+    - mass_z2: minmax
+    #- n_ll_sfos: minmax
+    - mll_min_sfos: log
+    - absdphi_z1_met: minmax
+    - absdphi_z2_met: minmax
+    - absdphi_z1z2_met: minmax
+
+    # --- bb system (the ZZ handle) ---
+    - mass_bb: minmax
+    - dr_bb: minmax
+    - pt_bb: log
+    - mass_4lbb: log
+    - jb0_pt: log
+    - jb0_eta: minmax
+    - jb1_pt: log
+    - jb1_eta: minmax
+    - nbtagsm: minmax
+
+    # --- jets ---
+    - absdphi_j0centj1cent: minmax
+    - dr_j0centj1cent: minmax
+    - absdphi_j0j1: minmax
+    - absdeta_max_any: minmax
+    - absdphi_min_jmet: minmax
+    - j0central_pt: log
+    - j0central_eta: minmax
+    - njets_central: minmax
+    - scalarptsum_jet: log
+
+    # --- top / ttZ kinematics ---
+    - mlb_min: log
+    - mlb_max: log
+
+    # --- leptons & MET ---
+    - met_sig_proxy: minmax
+    - absdphi_lepmet: minmax
+    - dr_lepmet: minmax
+    - mass_lj_max: log
+    - n_mu_sel: minmax
+    - scalarptsum_lepmetalljets: minmax
+
+    - isRun3: minmax
+
+
+training_event_fraction: 1.0
+bkg_event_fraction: 1.0
+
+derived_vars: {}
+auto_include_derived_vars: false
+auto_include_derived_vars_transform: none
+
+extra_vars:
+  - weight
+
+constraint_var: "met"
+
+batch_size: 1024 #8192 #16384
+learning_rate: 0.001
+n_epochs: 200
+
+early_stopping_patience: 100
+lr_scheduler_patience: 10
+
+architecture: [64, 32, 16]
+#architecture: [256, 128, 64, 32]
+bce_weight: 1.0
+disco_lambda: 0.0
+
+use_batchnorm: true
+dropout: 0.35
+weight_decay: 0.05
+label_smoothing: 0.0
+
+devices: [3]
+
+output: "ZZZ_ZZBB_RUN3"
