@@ -314,6 +314,12 @@ RNode AK4JetsSelection(RNode df_, bool cleanAgainstFJ, std::string affix)
 RNode AK4JetProperties(RNode df_)
 {
     df_ = applyJetVetoMaps(df_);
+
+    // NanoAODv12 (2022/23 for ZZZ) does not have Jet_btagUParTAK4B, RDF needs every column to exist, so make a fake entry (with -1 vals)
+    auto cols = df_.GetColumnNames();
+    if (std::find(cols.begin(), cols.end(), "Jet_btagUParTAK4B") == cols.end())
+        df_ = df_.Define("Jet_btagUParTAK4B", [](const RVec<float> &eta) { return RVec<float>(eta.size(), -1.f); }, {"Jet_eta"});
+
     // UParTAK4, or particleNet for 2022/2023 (bTagUsesParticleNet). Jets outside the b-tagging
     // acceptance (|eta| < 2.4 in 2016, 2.5 otherwise), where SFs and efficiencies are not
     // defined, never pass a b-tagging WP.
@@ -334,6 +340,9 @@ RNode AK4JetProperties(RNode df_)
 // Fat jet AK8 selection
 RNode AK8JetsSelection(RNode df_, bool isData, const std::string &channel)
 {
+    // For ZZZ skip all ak8 stuff
+    if (channel == "zzz") return df_;
+
     auto df = df_.Define("_dR_ak8_lep", VVdR, {"FatJet_eta", "FatJet_phi", "lepton_eta", "lepton_phi"})
                   .Define("_good_ak8jets", ak8GoodJetSelectionExpr("FatJet_pt"));
 
